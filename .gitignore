@@ -1,0 +1,29 @@
+# ===== ESP-IDF (firmware ESP32) =====
+build/
+sdkconfig.old
+.vscode/
+managed_componentes/
+dependencies.lock
+
+# ===== Linux Kernel Modules (raspberry pi) =====
+*.ko
+*.o
+*.mod
+*.mod
+*.mod.c
+*.symvers
+*.order
+.tmp_versions/
+.chace.mk
+Module.markers
+
+# ==== Next.js (Dashboard) =====
+node_modules/
+.next/
+out/
+.env
+.env.local
+
+# ===== Geral / Editor / SO =====
+*.swp
+*.log
