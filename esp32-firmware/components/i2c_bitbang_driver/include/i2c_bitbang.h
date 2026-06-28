@@ -15,4 +15,8 @@ struct i2c_bitbang_driver_t {
     float delay_us[2];
 };
 
+void i2c_bitbang_init(struct i2c_bitbang_driver_t *driver);
+static void i2c_bitbang_start(struct i2c_bitbang_driver_t *driver);
+static void i2c_bitbang_stop(struct i2c_bitbang_driver_t *driver);
+
 #endif //I2C_BITBANG_H

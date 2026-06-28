@@ -1,8 +1,7 @@
 #include <stdio.h>
-#include "i2c_bitbang.h"
 #include "driver/gpio.h"
 #include "rom/ets_sys.h"
-
+#include "i2c_bitbang.h"
 
 #define T_HIGH  1      
 #define T_LOW   0     
@@ -38,7 +37,7 @@ void i2c_bitbang_init(struct i2c_bitbang_driver_t *driver) {
     }
 }
 
-void i2c_bitbang_start(struct i2c_bitbang_driver_t *driver) {
+static void i2c_bitbang_start(struct i2c_bitbang_driver_t *driver) {
     gpio_set_level(driver->scl_pin,1);
     gpio_set_level(driver->sda_pin,1);
     ets_delay_us(driver->delay_us[T_SU_STA]);
@@ -48,7 +47,7 @@ void i2c_bitbang_start(struct i2c_bitbang_driver_t *driver) {
     ets_delay_us(driver->delay_us[T_LOW]);
 }
 
-void i2c_bitbang_stop(struct i2c_bitbang_driver_t *driver) {
+static void i2c_bitbang_stop(struct i2c_bitbang_driver_t *driver) {
     gpio_set_level(driver->sda_pin,0);
     gpio_set_level(driver->scl_pin,1);
     ets_delay_us(driver->delay_us[T_SU_STP]);
