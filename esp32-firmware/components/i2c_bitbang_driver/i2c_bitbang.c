@@ -55,3 +55,31 @@ static void i2c_bitbang_stop(struct i2c_bitbang_driver_t *driver) {
     ets_delay_us(driver->delay_us[T_BUF]);
 }
 
+void i2c_bitbang_write_bit(struct i2c_bitbang_driver_t *driver, uint8_t bit){
+    gpio_set_level(driver->sda_pin,bit);
+    gpio_set_level(driver->scl_pin,1);
+    ets_delay_us(driver->delay_us[T_HIGH]);
+    gpio_set_level(driver->scl_pin,0);
+    ets_delay_us(driver->delay_us[T_LOW]);
+}
+
+bool i2c_bitbang_read_bit(struct i2c_bitbang_driver_t *driver){
+    bool bit;
+    gpio_set_level(driver->sda_pin,1);
+    gpio_set_level(driver->scl_pin,1);
+    ets_delay_us(driver->delay_us[T_HIGH]);
+    bool = gpio_get_level(driver->sda_pin);
+    gpio_set_level(driver->scl_pin,0);
+    ets_delay_us(driver->delay_us(T_LOW));
+    return bool;
+}
+
+
+void i2c_bitbang_write_byte(struc i2c_bitbang_driver_t *driver, uint8_t byte){
+    for (size_t i = 0; i < 8; i++)
+    {
+        i2c_bitbang_write_bit(driver,byte[i]);
+    }
+    
+    return !i2c_bitbang_read_bit(driver)
+}
