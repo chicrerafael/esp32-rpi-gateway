@@ -8,7 +8,7 @@
 
 
 
-void i2c_bitbang_init(struct i2c_bitbang_driver_t *driver) {
+void i2c_bitbang_init(i2c_bitbang_driver_t *driver) {
    
     gpio_config_t io_conf = {
         .pin_bit_mask = (1ULL << driver->sda_pin) | (1ULL << driver->scl_pin),
@@ -37,7 +37,7 @@ void i2c_bitbang_init(struct i2c_bitbang_driver_t *driver) {
     }
 }
 
-static int i2c_bitbang_start(struct i2c_bitbang_driver_t *driver) {
+static int i2c_bitbang_start(i2c_bitbang_driver_t *driver) {
     int64_t timer_init = 0;
     int64_t timer_actual = 0;    
     gpio_set_level(driver->scl_pin,1);
@@ -57,7 +57,7 @@ static int i2c_bitbang_start(struct i2c_bitbang_driver_t *driver) {
     return I2C_BITBANG_OK;
 }
 
-static int i2c_bitbang_stop(struct i2c_bitbang_driver_t *driver) {
+static int i2c_bitbang_stop(i2c_bitbang_driver_t *driver) {
     int64_t timer_init = 0;
     int64_t timer_actual = 0;
     gpio_set_level(driver->sda_pin,0);
@@ -75,7 +75,7 @@ static int i2c_bitbang_stop(struct i2c_bitbang_driver_t *driver) {
     return I2C_BITBANG_OK;
 }
 
-static int i2c_bitbang_write_bit(struct i2c_bitbang_driver_t *driver, uint8_t bit){
+static int i2c_bitbang_write_bit(i2c_bitbang_driver_t *driver, uint8_t bit){
     int64_t timer_init = 0;
     int64_t timer_actual = 0;
     gpio_set_level(driver->sda_pin,bit);
@@ -93,7 +93,7 @@ static int i2c_bitbang_write_bit(struct i2c_bitbang_driver_t *driver, uint8_t bi
     return I2C_BITBANG_OK;
 }
 
-static int i2c_bitbang_read_bit(struct i2c_bitbang_driver_t *driver, uint8_t *bit){
+static int i2c_bitbang_read_bit(i2c_bitbang_driver_t *driver, uint8_t *bit){
     int64_t timer_init;
     int64_t timer_actual = 0;
     gpio_set_level(driver->sda_pin,1);
@@ -113,7 +113,7 @@ static int i2c_bitbang_read_bit(struct i2c_bitbang_driver_t *driver, uint8_t *bi
 }
 
 
-static int i2c_bitbang_write_byte(struct i2c_bitbang_driver_t *driver, uint8_t byte){
+static int i2c_bitbang_write_byte(i2c_bitbang_driver_t *driver, uint8_t byte){
     uint8_t mask = 1<<7;    
     uint8_t ack = 0;
     for (size_t i = 0; i < 8; i++)
@@ -138,7 +138,8 @@ static int i2c_bitbang_write_byte(struct i2c_bitbang_driver_t *driver, uint8_t b
     return I2C_BITBANG_OK;
 }
 
-static int i2c_bitbang_read_byte(struct i2c_bitbang_driver_t *driver, uint8_t *byte){
+// Function to read a byte from de I2C bus. Doesn't return ACK/NACK, the caller must handle it.
+static int i2c_bitbang_read_byte(i2c_bitbang_driver_t *driver, uint8_t *byte){
     *byte = 0;
     uint8_t bit =0;
     for (size_t i = 0; i < 8; i++)
@@ -154,16 +155,20 @@ static int i2c_bitbang_read_byte(struct i2c_bitbang_driver_t *driver, uint8_t *b
      
 }
 
-int i2c_bitbang_test(struct i2c_bitbang_driver_t *driver,uint8_t *byte){
+/* Function to test the full I2C driver with a MPU 6050 sensor
+   It reads the WHO_AM_I register and returns the value read.
+   The caller must check if the value is correct.
+*/
+int i2c_bitbang_test(i2c_bitbang_driver_t *driver,uint8_t *byte){
     int ret = I2C_BITBANG_OK;
     i2c_bitbang_start(driver);
-    ret=i2c_bitbang_write_byte(driver,SENSOR_ADDR<<1|0);
+    ret=i2c_bitbang_write_byte(driver,MPU6050_SENSOR_ADDR<<1|0);
     if(ret != I2C_BITBANG_OK) return ret;
-    ret=i2c_bitbang_write_byte(driver,REG_CHIP_ID);
+    ret=i2c_bitbang_write_byte(driver,MPU6050_REG_CHIP_ID);
     if(ret != I2C_BITBANG_OK) return ret;
     ret=i2c_bitbang_start(driver);
     if(ret != I2C_BITBANG_OK) return ret;
-    ret=i2c_bitbang_write_byte(driver,SENSOR_ADDR<<1|1);
+    ret=i2c_bitbang_write_byte(driver,MPU6050_SENSOR_ADDR<<1|1);
     if(ret != I2C_BITBANG_OK) return ret;
     ret=i2c_bitbang_read_byte(driver, byte);
     if(ret != I2C_BITBANG_OK) return ret;
@@ -172,6 +177,27 @@ int i2c_bitbang_test(struct i2c_bitbang_driver_t *driver,uint8_t *byte){
     return ret;
 }
 
+int i2c_bitbang_write_read(i2c_bitbang_device_t *device, uint8_t reg,uint8_t *buffer){
+    int ret = I2C_BITBANG_OK;
+    ret = i2c_bitbang_start(device->driver);
+    if(ret!= I2C_BITBANG_OK) return ret;
+    ret = i2c_bitbang_write_byte(device->driver,device->address<<1|0);
+    if(ret!= I2C_BITBANG_OK) return ret;
+    ret = i2c_bitbang_write_byte(device->driver,reg);
+    if(ret != I2C_BITBANG_OK) return ret;
+    ret = i2c_bitbang_start(device->driver);
+    if(ret!= I2C_BITBANG_OK) return ret;
+    ret = i2c_bitbang_write_byte(device->driver,device->address<<1|1);
+    if(ret != I2C_BITBANG_OK) return ret;
+    ret = i2c_bitbang_read_byte(device->driver,buffer);
+    if(ret != I2C_BITBANG_OK) return ret;
+    ret = i2c_bitbang_stop(device->driver);
+    if(ret!= I2C_BITBANG_OK) return ret;
+
+    return ret;
+}
+
+// Function to test if the read register value matches the expected MPU6050 chip ID
 bool mpu6050_test_reg(uint8_t reg){
-    return (reg==EXPECTED_CHIP_ID? 1 : 0);
+    return (reg==MPU6050_EXPECTED_CHIP_ID? 1 : 0);
 }

@@ -10,14 +10,12 @@
 #define SCL_PIN 19
 #define I2C_MODE I2C_BITBANG_SPEED_FAST
 
-struct i2c_bitbang_driver_t driver;
+i2c_bitbang_driver_t driver;
 
 
-void app_main(void)
-{
+void app_main(void){
     
-    
-    struct i2c_bitbang_driver_t driver = {
+    i2c_bitbang_driver_t driver = {
         .sda_pin = SDA_PIN,
         .scl_pin = SCL_PIN,
         .speed_mode = I2C_MODE
