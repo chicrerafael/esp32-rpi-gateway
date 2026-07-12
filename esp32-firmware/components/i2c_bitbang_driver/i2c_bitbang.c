@@ -197,6 +197,21 @@ int i2c_bitbang_write_read(i2c_bitbang_device_t *device, uint8_t reg,uint8_t *bu
     return ret;
 }
 
+int i2c_bitbang_write_reg(i2c_bitbang_device_t *device, uint8_t reg, uint8_t data){
+    int ret = I2C_BITBANG_OK;
+    ret = i2c_bitbang_start(device->driver);
+    if(ret!= I2C_BITBANG_OK) return ret;
+    ret = i2c_bitbang_write_byte(device->driver,device->address<<1|0);
+    if(ret!= I2C_BITBANG_OK) return ret;
+    ret = i2c_bitbang_write_byte(device->driver,reg);
+    if(ret != I2C_BITBANG_OK) return ret;
+    ret = i2c_bitbang_write_byte(device->driver, data);
+    if(ret != I2C_BITBANG_OK) return ret;
+    ret = i2c_bitbang_stop(device->driver);
+    if(ret!= I2C_BITBANG_OK) return ret;
+    return ret;
+}
+
 // Function to test if the read register value matches the expected MPU6050 chip ID
 bool mpu6050_test_reg(uint8_t reg){
     return (reg==MPU6050_EXPECTED_CHIP_ID? 1 : 0);

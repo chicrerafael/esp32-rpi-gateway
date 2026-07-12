@@ -8,9 +8,6 @@
 #define T_HD_STA T_HIGH // hold time (repeated) start
 #define T_SU_STP T_HIGH // setup time stop condition 
 #define T_BUF T_LOW     // bus free time between stop and start
-#define MPU6050_SENSOR_ADDR        0x68  // BME280 (ou 0x68 para MPU6050)
-#define MPU6050_REG_CHIP_ID        0x75  // BME280 Chip ID (ou 0x75 para MPU6050 WHO_AM_I)
-#define MPU6050_EXPECTED_CHIP_ID   0x98  // BME280 (ou 0x68 para MPU6050)
 
 // Define I2C speed modes
 typedef enum i2c_bitbang_speed_mode {
@@ -54,5 +51,7 @@ int i2c_bitbang_write_read(i2c_bitbang_device_t *device, uint8_t reg,uint8_t *bu
 // Test if the read register value matches the expected MPU6050 chip ID
 bool mpu6050_test_reg(uint8_t reg);
 
+// Write data to specific register
+int i2c_bitbang_write_reg(i2c_bitbang_device_t *device, uint8_t reg, uint8_t data);
 
 #endif //I2C_BITBANG_H

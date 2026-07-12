@@ -11,7 +11,8 @@
 #define I2C_MODE I2C_BITBANG_SPEED_FAST
 
 i2c_bitbang_driver_t driver;
-
+i2c_bitbang_device_t MPU6050;
+i2c_bitbang_device_t BME280;
 
 void app_main(void){
     
@@ -20,6 +21,17 @@ void app_main(void){
         .scl_pin = SCL_PIN,
         .speed_mode = I2C_MODE
     };
+
+    i2c_bitbang_device_t MPU6050 = {
+        .address = MPU6050_SENSOR_ADDR,
+        .driver = &driver
+    };
+
+    i2c_bitbang_device_t BME280 = {
+        .address = BME280_SENSOR_ADDR,
+        .driver = &driver
+    };
+
     while (1)
     {
         uint8_t reg =0;
